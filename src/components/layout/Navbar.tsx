@@ -1,20 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { useDemoStore } from "@/components/demo/DemoStore";
 import SearchBar from "./SearchBar";
-import LogoutButton from "./LogoutButton";
 
-export default async function Navbar() {
-  const session = await getSession();
-
-  let cartCount = 0;
-  let wishlistCount = 0;
-  if (session) {
-    [cartCount, wishlistCount] = await Promise.all([
-      prisma.cartItem.count({ where: { userId: session.userId } }),
-      prisma.wishlistItem.count({ where: { userId: session.userId } }),
-    ]);
-  }
+export default function Navbar() {
+  const { cartItems, wishlistItems, isLoaded } = useDemoStore();
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = wishlistItems.length;
 
   return (
     <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur">
@@ -68,22 +61,9 @@ export default async function Navbar() {
               </span>
             )}
           </Link>
-          {session ? (
-            <>
-              {session.role === "ADMIN" && (
-                <Link href="/admin" className="transition-colors hover:text-ink">Admin</Link>
-              )}
-              <Link href="/profile" className="transition-colors hover:text-ink">Profile</Link>
-              <LogoutButton />
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="rounded-full bg-ink px-4 py-1.5 text-white transition-opacity hover:opacity-90"
-            >
-              Login
-            </Link>
-          )}
+          <span className="text-xs text-ink-faint" aria-live="polite">
+            {isLoaded ? "Guest demo" : "Loading demo"}
+          </span>
         </nav>
       </div>
       <hr className="stitch-divider" />

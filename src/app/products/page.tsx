@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/product/ProductCard";
-import type { Prisma } from "@/generated/prisma/client";
+import { DEMO_PRODUCTS } from "@/lib/demo-data";
 
 const SIZES = ["S", "M", "L", "XL"];
 const COLORS = ["White", "Blue", "Red", "Green", "Yellow", "Black"];
@@ -33,40 +32,27 @@ export default async function ProductListPage({
   const params = await searchParams;
   const { q, category, size, color, minPrice, maxPrice } = params;
 
-  const where: Prisma.ProductWhereInput = {};
-
-  if (q) {
-    where.OR = [
-      { name: { contains: q, } },
-      { description: { contains: q, } },
-      { brand: { contains: q, } },
-    ];
-  }
-
-  if (category) {
-    where.category = { slug: category };
-  }
-
-  if (minPrice || maxPrice) {
-    where.basePrice = {
-      ...(minPrice ? { gte: parseFloat(minPrice) } : {}),
-      ...(maxPrice ? { lte: parseFloat(maxPrice) } : {}),
-    };
-  }
-
-  if (size || color) {
-    where.variants = {
-      some: {
-        ...(size ? { size } : {}),
-        ...(color ? { color } : {}),
-      },
-    };
-  }
-
-  const products = await prisma.product.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    include: { images: { orderBy: { order: "asc" } } },
+  const query = q?.trim().toLowerCase();
+  const min = minPrice ? Number.parseFloat(minPrice) : undefined;
+  const max = maxPrice ? Number.parseFloat(maxPrice) : undefined;
+  const products = DEMO_PRODUCTS.filter((product) => {
+    const matchesQuery =
+      !query ||
+      [product.name, product.description, product.brand ?? ""].some((value) =>
+        value.toLowerCase().includes(query)
+      );
+    const matchesCategory =
+      !category ||
+      product.categorySlug === category ||
+      product.subcategorySlug === category;
+    const matchesPrice =
+      (!Number.isFinite(min) || min === undefined || product.basePrice >= min) &&
+      (!Number.isFinite(max) || max === undefined || product.basePrice <= max);
+    const matchesVariant = product.variants.some(
+      (variant) =>
+        (!size || variant.size === size) && (!color || variant.color === color)
+    );
+    return matchesQuery && matchesCategory && matchesPrice && matchesVariant;
   });
 
   return (

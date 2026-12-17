@@ -1,7 +1,9 @@
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import CategoriesManager from "@/components/admin/CategoriesManager";
 
 export default async function AdminCategoriesPage() {
+  await connection();
   let categories: Awaited<ReturnType<typeof prisma.category.findMany>> = [];
 
   try {

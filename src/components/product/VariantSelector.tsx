@@ -1,29 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/format";
-
-interface Variant {
-  id: string;
-  size: string;
-  color: string;
-  price: string;
-  stock: number;
-}
+import { useDemoStore } from "@/components/demo/DemoStore";
+import type { DemoVariant } from "@/lib/demo-data";
 
 export default function VariantSelector({
   variants,
-  productId,
   productSlug,
-  isLoggedIn,
 }: {
-  variants: Variant[];
-  productId: string;
+  variants: DemoVariant[];
   productSlug: string;
-  isLoggedIn: boolean;
 }) {
-  const router = useRouter();
+  const { addToCart, addToWishlist, wishlistSlugs } = useDemoStore();
   const sizes = useMemo(() => [...new Set(variants.map((v) => v.size))], [variants]);
   const colors = useMemo(() => [...new Set(variants.map((v) => v.color))], [variants]);
 
@@ -32,40 +21,7 @@ export default function VariantSelector({
   const [status, setStatus] = useState<string | null>(null);
 
   const selected = variants.find((v) => v.size === size && v.color === color);
-
-  function requireLogin() {
-    // Return the user to the exact product page they were on after login
-    const next =
-      typeof window !== "undefined"
-        ? window.location.pathname
-        : `/products/${productSlug}`;
-    router.push(`/login?next=${encodeURIComponent(next)}`);
-  }
-
-  async function addToCart() {
-    if (!isLoggedIn) return requireLogin();
-    if (!selected) return;
-    setStatus(null);
-    const res = await fetch("/api/cart", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ variantId: selected.id, quantity: 1 }),
-    });
-    setStatus(res.ok ? "Added to cart" : "Could not add to cart");
-    router.refresh();
-  }
-
-  async function addToWishlist() {
-    if (!isLoggedIn) return requireLogin();
-    setStatus(null);
-    const res = await fetch("/api/wishlist", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId }),
-    });
-    setStatus(res.ok ? "Added to wishlist" : "Could not add to wishlist");
-    router.refresh();
-  }
+  const isWishlisted = wishlistSlugs.includes(productSlug);
 
   return (
     <div>
@@ -119,17 +75,28 @@ export default function VariantSelector({
 
       <div className="mt-6 flex gap-3">
         <button
-          onClick={addToCart}
+          onClick={() => {
+            if (!selected) return;
+            addToCart(selected.id);
+            setStatus("Added to your browser-stored cart");
+          }}
           disabled={!selected || selected.stock === 0}
           className="rounded-full bg-marigold px-6 py-2.5 text-sm font-medium text-ink hover:opacity-90 disabled:opacity-40"
         >
           Add to cart
         </button>
         <button
-          onClick={addToWishlist}
+          onClick={() => {
+            if (isWishlisted) {
+              setStatus("Already in your wishlist");
+              return;
+            }
+            addToWishlist(productSlug);
+            setStatus("Added to your browser-stored wishlist");
+          }}
           className="rounded-full border border-line px-6 py-2.5 text-sm font-medium hover:bg-line/50"
         >
-          Add to wishlist
+          {isWishlisted ? "In wishlist" : "Add to wishlist"}
         </button>
       </div>
 

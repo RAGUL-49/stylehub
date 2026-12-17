@@ -158,7 +158,10 @@ async function main() {
         basePrice: p.basePrice,
         brand: p.brand,
         categoryId: p.categoryId,
-        images: p.images,
+        images: {
+          deleteMany: {},
+          create: p.images.map((url, order) => ({ url, order })),
+        },
       },
       create: {
         name: p.name,
@@ -167,7 +170,9 @@ async function main() {
         basePrice: p.basePrice,
         brand: p.brand,
         categoryId: p.categoryId,
-        images: p.images,
+        images: {
+          create: p.images.map((url, order) => ({ url, order })),
+        },
       },
     });
 

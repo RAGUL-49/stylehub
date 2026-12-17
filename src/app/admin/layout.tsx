@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 
 const NAV_ITEMS = [
@@ -12,8 +13,9 @@ const NAV_ITEMS = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   const session = await getAdminSession();
-  if (!session) redirect("/");
+  if (!session) redirect("/demo-info");
 
   return (
     <div className="mx-auto flex max-w-6xl gap-8 px-4 py-10">

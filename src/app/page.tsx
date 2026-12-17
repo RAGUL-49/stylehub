@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/product/ProductCard";
+import { DEMO_PRODUCTS } from "@/lib/demo-data";
 
 // Curated Unsplash images for each category tile
 const CATEGORIES = [
@@ -28,19 +28,8 @@ const CATEGORIES = [
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&h=700&fit=crop&auto=format&q=80";
 
-export default async function LandingPage() {
-  let featured: Array<{ id: string; slug: string; name: string; basePrice: number | string | { toString(): string }; brand: string | null; images: { url: string }[]; createdAt?: Date | string }> = [];
-
-  try {
-    featured = await prisma.product.findMany({
-      take: 8,
-      orderBy: { createdAt: "desc" },
-      include: { images: { orderBy: { order: "asc" } } },
-    });
-  } catch (error) {
-    console.warn("Unable to load featured products:", error);
-  }
-
+export default function LandingPage() {
+  const featured = DEMO_PRODUCTS.slice(0, 8);
   return (
     <div>
       {/* Hero Banner */}
@@ -113,17 +102,11 @@ export default async function LandingPage() {
               View all
             </Link>
           </div>
-          {featured.length === 0 ? (
-            <p className="text-sm text-ink-faint">
-              No products yet — run <code className="font-mono">npm run db:seed</code> to load sample data.
-            </p>
-          ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4">
-              {featured.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
         </section>
       </div>
     </div>

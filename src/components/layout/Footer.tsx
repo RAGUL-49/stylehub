@@ -11,11 +11,12 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     ],
   },
   {
-    title: "Account",
+    title: "Demo",
     links: [
-      { label: "Orders", href: "/orders" },
+      { label: "All products", href: "/products" },
+      { label: "Cart", href: "/cart" },
       { label: "Wishlist", href: "/wishlist" },
-      { label: "Profile", href: "/profile" },
+      { label: "Checkout", href: "/checkout" },
     ],
   },
 ];

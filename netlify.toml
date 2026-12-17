@@ -1,5 +1,2 @@
 [build]
 command = "npm run db:generate && npm run build"
-
-[context.production]
-command = "npm run db:generate && npm run db:deploy && npm run build"

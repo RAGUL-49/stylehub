@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 
 export default async function AdminProductsPage() {
+  await connection();
   let products: Array<{
     id: string;
     name: string;

@@ -11,8 +11,8 @@ interface Message {
 function getReply(input: string) {
     const value = input.toLowerCase();
 
-    if (value.includes("admin")) {
-        return "Use the demo admin account: admin@stylehub.com / admin123 to access the admin area.";
+    if (value.includes("admin") || value.includes("login") || value.includes("account")) {
+        return "Accounts and admin tools are disabled in this database-free proof of concept.";
     }
 
     if (value.includes("offer") || value.includes("coupon")) {
@@ -24,14 +24,14 @@ function getReply(input: string) {
     }
 
     if (value.includes("delivery") || value.includes("shipping")) {
-        return "StyleHub is built for a smooth shopping experience, with fast checkout and order tracking support.";
+        return "This proof of concept does not process orders or provide shipping. Checkout is simulated.";
     }
 
     if (value.includes("product") || value.includes("buy")) {
         return "Browse featured products on the homepage or explore the full catalog in the Products section.";
     }
 
-    return "I can help with products, offers, categories, and admin access. Try asking about Men, Women, Kids, offers, or login.";
+    return "I can help with products, offers, categories, and demo checkout. Try asking about Men, Women, Kids, or coupons.";
 }
 
 export default function Chatbot() {
@@ -41,7 +41,7 @@ export default function Chatbot() {
         {
             id: 1,
             role: "assistant",
-            text: "Hi! I’m StyleHub Assistant. Ask me about products, offers, categories, or admin access.",
+            text: "Hi! I’m StyleHub Assistant. Ask me about products, offers, categories, or demo checkout.",
         },
     ]);
 

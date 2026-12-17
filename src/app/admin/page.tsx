@@ -1,7 +1,9 @@
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 
 export default async function AdminDashboardPage() {
+  await connection();
   let productCount = 0;
   let orderCount = 0;
   let userCount = 0;
